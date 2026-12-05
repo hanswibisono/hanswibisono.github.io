@@ -1,40 +1,60 @@
 ---
 import Base from '../layouts/Base.astro';
-import { getCollection, render } from 'astro:content';
+import { getCollection } from 'astro:content';
+import BookEntry from '../components/BookEntry.astro';
+
+const categories = [
+  { id: 'society', label: 'Society, History & Economics' },
+  { id: 'thinking', label: 'Thinking, Work & Life' },
+  { id: 'philosophy', label: 'Philosophy & Ideas' },
+  { id: 'fiction', label: 'Fiction' },
+] as const;
+const labelOf = Object.fromEntries(categories.map((c) => [c.id, c.label]));
+
 const all = await getCollection('reading');
-// Sorted by most recently finished first, then alphabetically by author and title.
-const byAuthor = (a: (typeof all)[number], b: (typeof all)[number]) =>
+type Book = (typeof all)[number];
+// Most recently finished first, then alphabetically by author and title.
+const sort = (a: Book, b: Book) =>
+  (b.data.finished?.valueOf() ?? 0) - (a.data.finished?.valueOf() ?? 0) ||
   a.data.author.localeCompare(b.data.author) || a.data.title.localeCompare(b.data.title);
-const by = (s: string) => all.filter((b) => b.data.status === s).sort(byAuthor);
-const finished = by('finished').sort((a, b) => (b.data.finished?.valueOf() ?? 0) - (a.data.finished?.valueOf() ?? 0) || byAuthor(a, b));
-const groups = [
-  { label: 'Currently reading', books: by('reading') },
-  { label: 'Finished', books: finished },
-  { label: 'Want to read', books: by('want-to-read') },
-];
-const notes = new Map(await Promise.all(all.map(async (b) => [b.id, (await render(b)).Content] as const)));
-const stars = (n?: number) => (n ? '★'.repeat(n) + '☆'.repeat(5 - n) : '');
+
+const current = all.filter((b) => b.data.status === 'reading').sort(sort);
+const wanted = all.filter((b) => b.data.status === 'want-to-read').sort(sort);
+const finishedGroups = categories
+  .map((c) => ({ ...c, books: all.filter((b) => b.data.status === 'finished' && b.data.category === c.id).sort(sort) }))
+  .filter((g) => g.books.length);
+
+const finishedCount = finishedGroups.reduce((n, g) => n + g.books.length, 0);
 ---
 <Base title="Reading">
   <h1>Reading</h1>
   <p class="muted">Books I'm reading and have read.</p>
-  {groups.filter((g) => g.books.length).map((g) => (
+
+  {current.length > 0 && (
     <>
-      <h2>{g.label}</h2>
+      <h2>Currently reading</h2>
       <ul class="list">
-        {g.books.map((b) => {
-          const Notes = notes.get(b.id)!;
-          return (
-            <li class="entry">
-              <div class="row">
-                <span><em>{b.data.title}</em> <span class="muted">by {b.data.author}</span></span>
-                <span class="meta">{stars(b.data.rating)} {b.data.finished?.getFullYear() ?? ''}</span>
-              </div>
-              <div class="small"><Notes /></div>
-            </li>
-          );
-        })}
+        {current.map((b) => <BookEntry book={b} categoryLabel={labelOf[b.data.category]} />)}
       </ul>
     </>
+  )}
+
+  <h2>Finished <span class="muted small">({finishedCount})</span></h2>
+  <nav class="chips" aria-label="Categories">
+    {finishedGroups.map((g) => <a href={`#${g.id}`}>{g.label} <span class="muted">{g.books.length}</span></a>)}
+  </nav>
+  {finishedGroups.map((g) => (
+    <section id={g.id}>
+      <h3 class="cat">{g.label}</h3>
+      <ul class="list">{g.books.map((b) => <BookEntry book={b} />)}</ul>
+    </section>
   ))}
+
+  {wanted.length > 0 && (
+    <>
+      <h2>Want to read</h2>
+      <ul class="list">{wanted.map((b) => <BookEntry book={b} categoryLabel={labelOf[b.data.category]} />)}</ul>
+    </>
+  )}
 </Base>
+

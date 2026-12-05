@@ -16,6 +16,8 @@ const reading = defineCollection({
   schema: z.object({
     title: z.string(),
     author: z.string(),
+    // society | thinking | philosophy | fiction (labels live in src/pages/reading.astro)
+    category: z.enum(['society', 'thinking', 'philosophy', 'fiction']),
     status: z.enum(['reading', 'finished', 'want-to-read']).default('finished'),
     finished: z.coerce.date().optional(),
     rating: z.number().min(1).max(5).optional(),

@@ -1,0 +1,16 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+interface Props { book: CollectionEntry<'reading'>; categoryLabel?: string; }
+const { book, categoryLabel } = Astro.props;
+const { Content } = await render(book);
+const hasNotes = book.body?.trim().length;
+const stars = (n?: number) => (n ? '★'.repeat(n) + '☆'.repeat(5 - n) : '');
+const meta = [stars(book.data.rating), book.data.finished?.getFullYear()].filter(Boolean).join(' ');
+---
+<li class="entry">
+  <div class="row">
+    <span><em>{book.data.title}</em> <span class="muted">by {book.data.author}</span></span>
+    {(meta || categoryLabel) && <span class="meta">{categoryLabel ?? meta}</span>}
+  </div>
+  {hasNotes && <div class="small"><Content /></div>}
+</li>
