@@ -16,15 +16,24 @@ const field = (src, name) => {
   try { return JSON.parse(v); } catch { return v.replace(/^['"]|['"]$/g, ''); }
 };
 
-async function lookup(title, author) {
-  const t = title.replace(/\s*\(.*?\)\s*/g, ' ').trim(); // "Bumi Manusia (This Earth...)" -> "Bumi Manusia"
-  const a = author.split(/,|&| and /)[0].trim();
-  const url = `https://openlibrary.org/search.json?title=${encodeURIComponent(t)}&author=${encodeURIComponent(a)}&limit=5&fields=title,cover_i`;
+async function search(params) {
+  const url = `https://openlibrary.org/search.json?${new URLSearchParams({ ...params, limit: '5', fields: 'title,cover_i' })}`;
   const res = await fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(15000) });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const { docs = [] } = await res.json();
-  const hit = docs.find((d) => d.cover_i);
-  return hit ? `https://covers.openlibrary.org/b/id/${hit.cover_i}-M.jpg` : null;
+  return docs.find((d) => d.cover_i)?.cover_i;
+}
+
+async function lookup(title, author) {
+  const t = title.replace(/\s*\(.*?\)\s*/g, ' ').trim(); // "Bumi Manusia (This Earth...)" -> "Bumi Manusia"
+  const short = t.split(':')[0].trim(); // drop subtitles
+  const a = author.split(/,|&| and /)[0].trim();
+  const last = a.split(' ').pop();
+  const id =
+    (await search({ title: t, author: a })) ??
+    (await search({ title: short, author: last })) ??
+    (await search({ q: `${short} ${a}` }));
+  return id ? `https://covers.openlibrary.org/b/id/${id}-M.jpg` : null;
 }
 
 const files = (await fs.readdir(dir)).filter((f) => f.endsWith('.md'));
