@@ -1,22 +1,33 @@
 ---
 import Base from '../layouts/Base.astro';
 import { getCollection, render } from 'astro:content';
-const jobs = (await getCollection('experience')).sort((a, b) => a.data.order - b.data.order);
-const rendered = await Promise.all(jobs.map(async (j) => ({ j, Content: (await render(j)).Content })));
+const all = (await getCollection('experience')).sort((a, b) => a.data.order - b.data.order);
+const rendered = await Promise.all(all.map(async (j) => ({ j, Content: (await render(j)).Content })));
+const sections = [
+  { label: 'Work', items: rendered.filter(({ j }) => j.data.kind === 'work') },
+  { label: 'Education', items: rendered.filter(({ j }) => j.data.kind === 'education') },
+];
 ---
 <Base title="Experience">
   <h1>Experience</h1>
   <p class="muted">Full history on <a href="https://www.linkedin.com/in/hans-wibisono/">LinkedIn</a>.</p>
-  <ul class="list">
-    {rendered.map(({ j, Content }) => (
-      <li class="entry">
-        <div class="row">
-          <h3>{j.data.role} · {j.data.company}</h3>
-          <span class="meta">{j.data.start} – {j.data.end}</span>
-        </div>
-        {j.data.location && <div class="muted small">{j.data.location}</div>}
-        <Content />
-      </li>
-    ))}
-  </ul>
+  {sections.filter((s) => s.items.length).map((s) => (
+    <>
+      <h2>{s.label}</h2>
+      <ul class="list">
+        {s.items.map(({ j, Content }) => (
+          <li class="entry">
+            <div class="row">
+              <h3>{j.data.role} · {j.data.company}</h3>
+              {(j.data.start || j.data.end) && (
+                <span class="meta">{[j.data.start, j.data.end].filter(Boolean).join(' – ')}</span>
+              )}
+            </div>
+            {j.data.location && <div class="muted small">{j.data.location}</div>}
+            <Content />
+          </li>
+        ))}
+      </ul>
+    </>
+  ))}
 </Base>

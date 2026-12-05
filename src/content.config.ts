@@ -38,9 +38,10 @@ const experience = defineCollection({
   schema: z.object({
     role: z.string(),
     company: z.string(),
-    start: z.string(),
-    end: z.string().default('Present'),
+    start: z.string().optional(),
+    end: z.string().optional(),
     location: z.string().optional(),
+    kind: z.enum(['work', 'education']).default('work'),
     order: z.number().default(0),
   }),
 });
