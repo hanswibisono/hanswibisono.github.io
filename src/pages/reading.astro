@@ -9,52 +9,57 @@ const categories = [
   { id: 'philosophy', label: 'Philosophy & Ideas' },
   { id: 'fiction', label: 'Fiction' },
 ] as const;
-const labelOf = Object.fromEntries(categories.map((c) => [c.id, c.label]));
+const labelOf: Record<string, string> = Object.fromEntries(categories.map((c) => [c.id, c.label]));
 
-const all = await getCollection('reading');
-type Book = (typeof all)[number];
-// Most recently finished first, then alphabetically by author and title.
-const sort = (a: Book, b: Book) =>
-  (b.data.finished?.valueOf() ?? 0) - (a.data.finished?.valueOf() ?? 0) ||
-  a.data.author.localeCompare(b.data.author) || a.data.title.localeCompare(b.data.title);
-
-const current = all.filter((b) => b.data.status === 'reading').sort(sort);
-const wanted = all.filter((b) => b.data.status === 'want-to-read').sort(sort);
-const finishedGroups = categories
-  .map((c) => ({ ...c, books: all.filter((b) => b.data.status === 'finished' && b.data.category === c.id).sort(sort) }))
-  .filter((g) => g.books.length);
-
-const finishedCount = finishedGroups.reduce((n, g) => n + g.books.length, 0);
+const all = (await getCollection('reading')).sort((a, b) =>
+  a.data.title.localeCompare(b.data.title, 'en', { sensitivity: 'base', numeric: true }),
+);
+const sections = [
+  { id: 'reading', label: 'Currently reading', books: all.filter((b) => b.data.status === 'reading') },
+  { id: 'finished', label: 'Finished', books: all.filter((b) => b.data.status === 'finished') },
+  { id: 'want', label: 'Want to read', books: all.filter((b) => b.data.status === 'want-to-read') },
+].filter((s) => s.books.length);
+const count = (id: string) => all.filter((b) => b.data.category === id).length;
 ---
 <Base title="Reading">
   <h1>Reading</h1>
   <p class="muted">Books I'm reading and have read.</p>
 
-  {current.length > 0 && (
-    <>
-      <h2>Currently reading</h2>
-      <ul class="list">
-        {current.map((b) => <BookEntry book={b} categoryLabel={labelOf[b.data.category]} />)}
-      </ul>
-    </>
-  )}
+  <div class="chips" role="group" aria-label="Filter by category">
+    <button type="button" data-filter="all" aria-pressed="true">All <span class="muted">{all.length}</span></button>
+    {categories.map((c) => (
+      <button type="button" data-filter={c.id} aria-pressed="false">{c.label} <span class="muted">{count(c.id)}</span></button>
+    ))}
+  </div>
 
-  <h2>Finished <span class="muted small">({finishedCount})</span></h2>
-  <nav class="chips" aria-label="Categories">
-    {finishedGroups.map((g) => <a href={`#${g.id}`}>{g.label} <span class="muted">{g.books.length}</span></a>)}
-  </nav>
-  {finishedGroups.map((g) => (
-    <section id={g.id}>
-      <h3 class="cat">{g.label}</h3>
-      <ul class="list">{g.books.map((b) => <BookEntry book={b} />)}</ul>
+  {sections.map((s) => (
+    <section class="shelf" data-shelf={s.id}>
+      <h2>{s.label} <span class="muted small" data-count>({s.books.length})</span></h2>
+      <ul class="books">
+        {s.books.map((b) => <BookEntry book={b} categoryLabel={labelOf[b.data.category]} />)}
+      </ul>
     </section>
   ))}
-
-  {wanted.length > 0 && (
-    <>
-      <h2>Want to read</h2>
-      <ul class="list">{wanted.map((b) => <BookEntry book={b} categoryLabel={labelOf[b.data.category]} />)}</ul>
-    </>
-  )}
 </Base>
 
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.chips button');
+  function apply(filter: string) {
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === filter)));
+    document.querySelectorAll<HTMLElement>('.shelf').forEach((shelf) => {
+      let shown = 0;
+      shelf.querySelectorAll<HTMLElement>('.book').forEach((li) => {
+        const on = filter === 'all' || li.dataset.cat === filter;
+        li.hidden = !on;
+        if (on) shown++;
+      });
+      shelf.hidden = shown === 0;
+      const c = shelf.querySelector('[data-count]');
+      if (c) c.textContent = `(${shown})`;
+    });
+    history.replaceState(null, '', filter === 'all' ? location.pathname : `#${filter}`);
+  }
+  buttons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.filter!)));
+  const initial = location.hash.slice(1);
+  if ([...buttons].some((b) => b.dataset.filter === initial)) apply(initial);
+</script>

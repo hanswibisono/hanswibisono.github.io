@@ -19,6 +19,7 @@ const reading = defineCollection({
     // society | thinking | philosophy | fiction (labels live in src/pages/reading.astro)
     category: z.enum(['society', 'thinking', 'philosophy', 'fiction']),
     status: z.enum(['reading', 'finished', 'want-to-read']).default('finished'),
+    cover: z.string().url().optional(), // optional: your own cover image URL
     finished: z.coerce.date().optional(),
     rating: z.number().min(1).max(5).optional(),
   }),

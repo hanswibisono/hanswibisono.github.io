@@ -1,16 +1,23 @@
 ---
 import { render, type CollectionEntry } from 'astro:content';
-interface Props { book: CollectionEntry<'reading'>; categoryLabel?: string; }
+import covers from '../data/covers.json';
+interface Props { book: CollectionEntry<'reading'>; categoryLabel: string; }
 const { book, categoryLabel } = Astro.props;
 const { Content } = await render(book);
 const hasNotes = book.body?.trim().length;
+const cover = book.data.cover ?? (covers as Record<string, string>)[book.id];
 const stars = (n?: number) => (n ? '★'.repeat(n) + '☆'.repeat(5 - n) : '');
 const meta = [stars(book.data.rating), book.data.finished?.getFullYear()].filter(Boolean).join(' ');
 ---
-<li class="entry">
-  <div class="row">
-    <span><em>{book.data.title}</em> <span class="muted">by {book.data.author}</span></span>
-    {(meta || categoryLabel) && <span class="meta">{categoryLabel ?? meta}</span>}
+<li class="book" data-cat={book.data.category}>
+  <div class={`cover cover-${book.data.category}`} aria-hidden="true">
+    <span>{book.data.title}</span>
+    {cover && <img src={cover} alt="" loading="lazy" decoding="async" onerror="this.remove()" />}
   </div>
-  {hasNotes && <div class="small"><Content /></div>}
+  <div class="book-text">
+    <div><em>{book.data.title}</em></div>
+    <div class="muted small">{book.data.author}</div>
+    <div class="muted small">{categoryLabel}{meta && ` · ${meta}`}</div>
+    {hasNotes && <div class="small notes"><Content /></div>}
+  </div>
 </li>
