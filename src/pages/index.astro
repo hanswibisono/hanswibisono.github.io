@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+const posts = (await getCollection('writing', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+const nowReading = await getCollection('reading', ({ data }) => data.status === 'reading');
+const fmt = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+---
+<Base>
+  <h1>Hi, I'm Hans.</h1>
+  <!-- PLACEHOLDER: replace this intro with a few sentences about yourself. -->
+  <p>
+    <span class="placeholder">Placeholder</span>
+    I work on [what you do] at [where]. This site is where I keep track of my work, the projects
+    I've built, what I'm reading, and things I've been thinking about.
+  </p>
+  <p>
+    See my <a href="/experience/">experience</a> and <a href="/projects/">projects</a>, or find me on
+    <a href="https://www.linkedin.com/in/hans-wibisono/">LinkedIn</a>.
+  </p>
+
+  <h2>Recent writing</h2>
+  <ul class="list">
+    {posts.map((p) => (
+      <li class="row"><a href={`/writing/${p.id}/`}>{p.data.title}</a><time>{fmt(p.data.date)}</time></li>
+    ))}
+  </ul>
+
+  {nowReading.length > 0 && (
+    <>
+      <h2>Currently reading</h2>
+      <ul class="list">
+        {nowReading.map((b) => (
+          <li class="row"><span><em>{b.data.title}</em> <span class="muted">by {b.data.author}</span></span></li>
+        ))}
+      </ul>
+    </>
+  )}
+</Base>

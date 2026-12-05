@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import { getCollection, render } from 'astro:content';
+const items = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order || b.data.year - a.data.year);
+const rendered = await Promise.all(items.map(async (p) => ({ p, Content: (await render(p)).Content })));
+---
+<Base title="Projects">
+  <h1>Projects</h1>
+  <ul class="list">
+    {rendered.map(({ p, Content }) => (
+      <li class="entry">
+        <div class="row">
+          <h3>{p.data.link ? <a href={p.data.link}>{p.data.title}</a> : p.data.title}</h3>
+          <span class="meta">{p.data.year}</span>
+        </div>
+        <p>{p.data.summary}</p>
+        <Content />
+      </li>
+    ))}
+  </ul>
+</Base>

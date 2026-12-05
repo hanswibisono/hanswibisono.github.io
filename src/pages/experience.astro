@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import { getCollection, render } from 'astro:content';
+const jobs = (await getCollection('experience')).sort((a, b) => a.data.order - b.data.order);
+const rendered = await Promise.all(jobs.map(async (j) => ({ j, Content: (await render(j)).Content })));
+---
+<Base title="Experience">
+  <h1>Experience</h1>
+  <p class="muted">Full history on <a href="https://www.linkedin.com/in/hans-wibisono/">LinkedIn</a>.</p>
+  <ul class="list">
+    {rendered.map(({ j, Content }) => (
+      <li class="entry">
+        <div class="row">
+          <h3>{j.data.role} · {j.data.company}</h3>
+          <span class="meta">{j.data.start} – {j.data.end}</span>
+        </div>
+        {j.data.location && <div class="muted small">{j.data.location}</div>}
+        <Content />
+      </li>
+    ))}
+  </ul>
+</Base>

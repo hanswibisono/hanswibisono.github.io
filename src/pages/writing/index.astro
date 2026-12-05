@@ -1,0 +1,19 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+const posts = (await getCollection('writing', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const fmt = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+---
+<Base title="Writing">
+  <h1>Writing</h1>
+  <p class="muted small"><a href="/rss.xml">RSS feed</a></p>
+  <ul class="list">
+    {posts.map((p) => (
+      <li class="entry">
+        <div class="row"><a href={`/writing/${p.id}/`}>{p.data.title}</a><time>{fmt(p.data.date)}</time></div>
+        {p.data.description && <p class="muted small">{p.data.description}</p>}
+      </li>
+    ))}
+  </ul>
+</Base>
