@@ -28,6 +28,7 @@ category: thinking    # society | thinking | philosophy | fiction
 status: finished      # reading | finished | want-to-read
 finished: 2026-12-01  # optional
 rating: 4             # optional, 1-5
+# cover: "https://...jpg"  # optional; otherwise found automatically on Open Library
 ---
 Optional notes.
 ```
