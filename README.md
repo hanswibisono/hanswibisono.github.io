@@ -24,6 +24,7 @@ Create `src/content/reading/book-name.md`:
 ---
 title: "Book Title"
 author: "Author Name"
+category: thinking    # society | thinking | philosophy | fiction
 status: finished      # reading | finished | want-to-read
 finished: 2026-12-01  # optional
 rating: 4             # optional, 1-5
