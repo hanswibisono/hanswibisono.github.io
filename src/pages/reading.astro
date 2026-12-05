@@ -2,8 +2,11 @@
 import Base from '../layouts/Base.astro';
 import { getCollection, render } from 'astro:content';
 const all = await getCollection('reading');
-const by = (s: string) => all.filter((b) => b.data.status === s);
-const finished = by('finished').sort((a, b) => (b.data.finished?.valueOf() ?? 0) - (a.data.finished?.valueOf() ?? 0));
+// Sorted by most recently finished first, then alphabetically by author and title.
+const byAuthor = (a: (typeof all)[number], b: (typeof all)[number]) =>
+  a.data.author.localeCompare(b.data.author) || a.data.title.localeCompare(b.data.title);
+const by = (s: string) => all.filter((b) => b.data.status === s).sort(byAuthor);
+const finished = by('finished').sort((a, b) => (b.data.finished?.valueOf() ?? 0) - (a.data.finished?.valueOf() ?? 0) || byAuthor(a, b));
 const groups = [
   { label: 'Currently reading', books: by('reading') },
   { label: 'Finished', books: finished },
@@ -14,7 +17,7 @@ const stars = (n?: number) => (n ? '★'.repeat(n) + '☆'.repeat(5 - n) : '');
 ---
 <Base title="Reading">
   <h1>Reading</h1>
-  <p class="muted">Books I'm reading and have read, with short notes.</p>
+  <p class="muted">Books I'm reading and have read.</p>
   {groups.filter((g) => g.books.length).map((g) => (
     <>
       <h2>{g.label}</h2>
