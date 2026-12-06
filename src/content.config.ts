@@ -8,6 +8,9 @@ const writing = defineCollection({
     date: z.coerce.date(),
     description: z.string().optional(),
     draft: z.boolean().default(false),
+    // For pieces published elsewhere: the link and where it appeared. No body needed.
+    url: z.string().url().optional(),
+    publication: z.string().optional(),
   }),
 });
 
@@ -30,7 +33,7 @@ const projects = defineCollection({
   schema: z.object({
     title: z.string(),
     summary: z.string(),
-    year: z.number(),
+    year: z.number().optional(),
     link: z.string().url().optional(),
     order: z.number().default(0),
   }),

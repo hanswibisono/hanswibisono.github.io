@@ -11,8 +11,12 @@ const fmt = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', month:
   <ul class="list">
     {posts.map((p) => (
       <li class="entry">
-        <div class="row"><a href={`/writing/${p.id}/`}>{p.data.title}</a><time>{fmt(p.data.date)}</time></div>
-        {p.data.description && <p class="muted small">{p.data.description}</p>}
+        <div class="row">
+          <a href={p.data.url ?? `/writing/${p.id}/`}>{p.data.title}{p.data.url && ' ↗'}</a>
+          <time>{fmt(p.data.date)}</time>
+        </div>
+        {p.data.publication && <div class="muted small">{p.data.publication}</div>}
+        {p.data.description && <p class="small">{p.data.description}</p>}
       </li>
     ))}
   </ul>
