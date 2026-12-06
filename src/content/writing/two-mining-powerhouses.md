@@ -1,7 +1,7 @@
 ---
-title: "Two Mining Powerhouses, Two Different Standards: Australia's and Indonesia's Contrasting Taxonomies"
+title: "Two Mining Powerhouses, Two Different Standards: Contrasting Taxonomies in Indonesia and Australia"
 date: 2025-07-28
-description: "Energy Shift Institute report comparing the two countries' sustainable finance taxonomies. Link goes to press coverage."
+description: "Report comparing the two countries' sustainable finance taxonomies. With Christina Ng."
 publication: "Energy Shift Institute"
-url: "https://indonesiabusinesspost.com/4849/policy/indonesia-urged-to-revise-green-taxonomy-to-support-credible-low-carbon-industry"
+url: "https://energyshift.institute/work/two-mining-powerhouses-two-different-standards-contrasting-taxonomies-in-indonesia-and-australia/"
 ---

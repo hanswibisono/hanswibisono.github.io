@@ -1,5 +1,5 @@
 ---
-role: "M.S. in Sustainability Management"
+role: "Master of Science in Sustainability Management"
 company: "Columbia University"
 end: "May 2026"
 location: "New York, USA"
